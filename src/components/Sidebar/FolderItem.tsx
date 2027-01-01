@@ -1,4 +1,4 @@
-import { useState, MouseEvent } from "react";
+import { useEffect, useState, MouseEvent } from "react";
 import { readDirectory } from "@/api/tauri";
 import { IFile } from "@/types/definitions";
 import FileIcon from "./FileIcons";
@@ -8,16 +8,36 @@ interface FolderItemProps {
   file: IFile;
   active: boolean;
   showContextMenu: (file: IFile) => void;
+  refreshKey: number;
+  onRefresh: () => Promise<void>;
 }
 
 export default function FolderItem({
   file,
   active,
   showContextMenu,
+  refreshKey,
+  onRefresh,
 }: FolderItemProps) {
   const [expanded, setExpanded] = useState(false);
   const [files, setFiles] = useState<IFile[]>([]);
   const [loaded, setLoaded] = useState(false);
+
+  const reloadFolder = async () => {
+    try {
+      const filesList = await readDirectory(file.path);
+      setFiles(filesList);
+    } catch (error) {
+      console.error("Failed to refresh folder:", error);
+    }
+  };
+
+  // Unopened folders are read when they are first expanded
+  useEffect(() => {
+    if (loaded) {
+      reloadFolder();
+    }
+  }, [refreshKey]);
 
   const handleClick = async (e: MouseEvent<HTMLDivElement>) => {
     e.preventDefault();
@@ -55,7 +75,15 @@ export default function FolderItem({
           <span>{file.name}</span>
         </div>
       </div>
-      {expanded && <FileView visible={expanded} files={files} nested={true} />}
+      {expanded && (
+        <FileView
+          visible={expanded}
+          files={files}
+          nested={true}
+          refreshKey={refreshKey}
+          onRefresh={onRefresh}
+        />
+      )}
     </div>
   );
 }

@@ -29,6 +29,7 @@
 - **Create new File/Folder:** Create a new file or folder from the context menu
 - **Rename files or folders:** Rename files or folders from the context menu
 - **Delete files:** Delete files or folder from the context menu
+- **Refresh file explorer:** Reload the file tree from the sidebar to pick up changes made outside the editor
 
 ## Installation
 
@@ -81,7 +82,7 @@ This project is licensed under the MIT License. See the [LICENSE](LICENSE) file 
 - [x] Create a custom context menu to allow the creation of folders/files and renaming.
 - [x] Add delete folder/file to context menu
 - [ ] Replace the browser's native prompt() with something prettier.
-- [ ] Add a refresh button to the sidebar.
+- [x] Add a refresh button to the sidebar.
 - [ ] Allow users to change the theme.
 - [ ] Add image preview.
 - [ ] Add an embedded terminal.
