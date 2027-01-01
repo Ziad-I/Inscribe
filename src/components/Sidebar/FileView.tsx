@@ -17,9 +17,17 @@ interface FileViewProps {
   files: IFile[];
   visible: boolean;
   nested: boolean;
+  refreshKey: number;
+  onRefresh: () => Promise<void>;
 }
 
-export default function FileView({ files, visible, nested }: FileViewProps) {
+export default function FileView({
+  files,
+  visible,
+  nested,
+  refreshKey,
+  onRefresh,
+}: FileViewProps) {
   const { selected } = useSourceContext();
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -34,6 +42,7 @@ export default function FileView({ files, visible, nested }: FileViewProps) {
           if (folderName) {
             await createDirectory(file.path, folderName);
             console.log("Created new folder:", folderName);
+            await onRefresh();
           }
         },
       }),
@@ -47,6 +56,7 @@ export default function FileView({ files, visible, nested }: FileViewProps) {
           if (fileName) {
             await createFile(file.path, fileName);
             console.log("Created new file:", fileName);
+            await onRefresh();
           }
         },
       }),
@@ -68,6 +78,7 @@ export default function FileView({ files, visible, nested }: FileViewProps) {
               await removeDirectory(file.path);
             }
             console.log("Deleted:", file.name);
+            await onRefresh();
           }
         },
       }),
@@ -82,6 +93,7 @@ export default function FileView({ files, visible, nested }: FileViewProps) {
             const newPath = file.path.replace(file.name, newName);
             await rename(file.path, newPath);
             console.log("Renamed from", file.name, "to", newName);
+            await onRefresh();
           }
         },
       }),
@@ -92,7 +104,7 @@ export default function FileView({ files, visible, nested }: FileViewProps) {
     });
 
     await menu.popup().catch(console.error);
-  }, []);
+  }, [onRefresh]);
 
   return (
     <div
@@ -109,6 +121,8 @@ export default function FileView({ files, visible, nested }: FileViewProps) {
             file={file}
             active={isSelected}
             showContextMenu={showContextMenu}
+            refreshKey={refreshKey}
+            onRefresh={onRefresh}
           />
         ) : (
           <FileItem

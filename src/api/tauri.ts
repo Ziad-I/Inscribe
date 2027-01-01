@@ -1,5 +1,4 @@
 import { invoke } from "@tauri-apps/api/core";
-import { nanoid } from "nanoid";
 import { IFile } from "@/types/definitions";
 
 type FileInfo = {
@@ -47,7 +46,7 @@ export async function readDirectory(dirPath: string): Promise<IFile[]> {
     });
 
     return fileInfoList.map((fileInfo) => ({
-      id: nanoid(),
+      id: fileInfo.path,
       name: fileInfo.name,
       kind: fileInfo.kind === "directory" ? "directory" : "file",
       path: fileInfo.path,
